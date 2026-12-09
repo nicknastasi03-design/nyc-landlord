@@ -216,6 +216,33 @@ export default function Home() {
                     </div>
                   )}
                 </div>
+
+                {/* Tenant-Friendliness Meter */}
+                {(() => {
+                  const infested = report.bedbugs.reduce((s, b) => s + b.infestedUnits, 0);
+                  const score = Math.max(
+                    1,
+                    Math.min(10, 9.5 - report.litigation.length * 0.45 - infested * 0.8)
+                  );
+                  const pct = Math.round(score * 10);
+                  return (
+                    <div className="mt-4 border-t border-[#dfd3c6] pt-3 space-y-1.5">
+                      <div className="flex justify-between font-mono text-[11px]">
+                        <span className="text-[#665850]">LANDLORD SCORE</span>
+                        <span className="font-bold text-[#231a16]">{score.toFixed(1)} / 10</span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#efe6dc]">
+                        <div
+                          className="h-full transition-all duration-500"
+                          style={{
+                            width: `${pct}%`,
+                            background: score >= 7.5 ? "#087f5b" : score >= 5 ? "#d97706" : "#b91c1c",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {report.mode === "address" && (
