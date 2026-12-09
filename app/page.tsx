@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Bug,
@@ -46,7 +46,7 @@ export default function Home() {
   const [report, setReport] = useState<LandlordReport | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
-  async function runSearch(val: string, searchMode = mode) {
+  const runSearch = useCallback(async (val: string, searchMode: "address" | "landlord" = "address") => {
     const clean = val.trim();
     if (!clean) return;
     abortRef.current?.abort();
@@ -70,7 +70,15 @@ export default function Home() {
     } finally {
       if (abortRef.current === controller) setLoading(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    const addr = new URLSearchParams(window.location.search).get("address");
+    if (addr) {
+      setMode("address");
+      runSearch(addr, "address");
+    }
+  }, [runSearch]);
 
   return (
     <div className="min-h-screen">
@@ -145,7 +153,7 @@ export default function Home() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                runSearch(query);
+                runSearch(query, mode);
               }}
               className="flex items-center gap-2 rounded-xl border border-[#dfd3c6] bg-white p-1.5 shadow-sm"
             >
