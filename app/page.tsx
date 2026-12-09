@@ -302,6 +302,19 @@ export default function Home() {
             </div>
           </section>
         )}
+
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[#dfd3c6] pt-6 text-xs text-[#665850]">
+          <span>Built by Drevic — Need a custom web app or site?</span>
+          <a
+            href="https://drevic.com?ref=landlordcheck"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-[#b91c1c] hover:underline"
+          >
+            drevic.com
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </footer>
       </main>
     </div>
   );
