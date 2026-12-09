@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import MotionShell from "@/components/MotionShell";
 import {
   ArrowUpRight,
   Bug,
@@ -81,7 +82,8 @@ export default function Home() {
   }, [runSearch]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
+      <MotionShell />
       <header className="sticky top-0 z-30 border-b border-[#dfd3c6] bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <div className="flex items-baseline gap-2 min-w-0">
@@ -119,8 +121,13 @@ export default function Home() {
             <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#b91c1c]">
               NYC HPD Court &amp; Pest Dossier
             </div>
-            <h1 className="dk-display text-4xl font-semibold text-[#231a16] sm:text-5xl">
-              Check your landlord&apos;s court &amp; bedbug history.
+            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[#231a16] sm:text-5xl">
+              <span className="line-mask">
+                <span className="reveal-item">Check your landlord&apos;s</span>
+              </span>
+              <span className="line-mask">
+                <span className="reveal-item">court &amp; bedbug history.</span>
+              </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[#665850]">
               Search any NYC apartment building or management LLC across HPD housing-court
@@ -172,6 +179,7 @@ export default function Home() {
               <button
                 type="submit"
                 disabled={loading}
+                data-magnetic="0.28"
                 className="shrink-0 rounded-lg bg-[#b91c1c] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:opacity-90 disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
