@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowUpRight,
   Bug,
@@ -44,23 +44,31 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<LandlordReport | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   async function runSearch(val: string, searchMode = mode) {
     const clean = val.trim();
     if (!clean) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setQuery(clean);
     setLoading(true);
     setError(null);
     try {
       const param = searchMode === "address" ? "address" : "landlord";
-      const res = await fetch(`/api/landlord?${param}=${encodeURIComponent(clean)}`);
+      const res = await fetch(`/api/landlord?${param}=${encodeURIComponent(clean)}`, {
+        signal: controller.signal,
+      });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Lookup failed");
       setReport(json as LandlordReport);
     } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
       setError(e instanceof Error ? e.message : "Failed to load records");
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) setLoading(false);
     }
   }
 
@@ -187,7 +195,7 @@ export default function Home() {
         )}
 
         {report && (
-          <section className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+          <section aria-live="polite" aria-busy={loading} className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
             <div className="space-y-4">
               <div className="rounded-xl border border-[#dfd3c6] bg-white p-5">
                 <div className="font-mono text-[10px] uppercase tracking-widest text-[#665850]">

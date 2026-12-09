@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+export const maxDuration = 30;
+
 const HPD_LIT_URL = "https://data.cityofnewyork.us/resource/59kj-x8nc.json";
 const BEDBUG_URL = "https://data.cityofnewyork.us/resource/wz6d-d3jb.json";
 
@@ -116,13 +118,16 @@ export async function GET(request: NextRequest) {
           }))
         : [];
 
-    return NextResponse.json({
-      mode: "address",
-      query: feat.properties.label,
-      bin: bin || null,
-      litigation,
-      bedbugs,
-    });
+    return NextResponse.json(
+      {
+        mode: "address",
+        query: feat.properties.label,
+        bin: bin || null,
+        litigation,
+        bedbugs,
+      },
+      { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200" } }
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Lookup failed" },
