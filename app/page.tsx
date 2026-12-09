@@ -6,7 +6,6 @@ import {
   Bug,
   Gavel,
   Loader2,
-  MapPin,
   Search,
   TrainFront,
 } from "lucide-react";
@@ -66,92 +65,83 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-400 text-slate-950">
-              <Gavel className="h-4 w-4" />
-            </div>
-            <div>
-              <span className="font-semibold tracking-tight text-white">LandlordCheck</span>
-              <span className="ml-1.5 rounded bg-rose-400/15 px-1.5 py-0.5 text-[10px] font-medium text-rose-300">
-                landlord.checkmyblock.me
-              </span>
-            </div>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-30 border-b border-[#dfd3c6] bg-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-baseline gap-2">
+            <span className="dk-display text-xl font-bold text-[#231a16]">LandlordCheck</span>
+            <span className="font-mono text-[11px] uppercase tracking-widest text-[#b91c1c]">
+              landlord.checkmyblock.me
+            </span>
           </div>
 
-          <nav className="flex items-center gap-1.5 text-xs">
-            <a
-              href="https://www.checkmyblock.me"
-              className="inline-flex items-center gap-1 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300 hover:border-slate-600"
-            >
-              <MapPin className="h-3.5 w-3.5 text-amber-400" />
-              <span className="hidden sm:inline">CheckMyBlock</span>
+          <nav className="flex items-center gap-3 text-xs font-medium text-[#665850]">
+            <a href="https://www.checkmyblock.me" className="hover:underline">
+              CheckMyBlock
             </a>
-            <a
-              href="https://rent.checkmyblock.me"
-              className="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300 hover:border-slate-600"
-            >
+            <a href="https://rent.checkmyblock.me" className="hidden sm:inline hover:underline">
               RentCheck
             </a>
-            <a
-              href="https://park.checkmyblock.me"
-              className="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300 hover:border-slate-600"
-            >
+            <a href="https://park.checkmyblock.me" className="hidden sm:inline hover:underline">
               Parking
             </a>
             <a
               href="https://nycsubway.app"
-              className="inline-flex items-center gap-1 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300 hover:border-slate-600"
+              className="inline-flex items-center gap-1 font-semibold text-[#231a16] hover:underline"
             >
-              <TrainFront className="h-3.5 w-3.5 text-sky-400" />
+              <TrainFront className="h-3.5 w-3.5 text-[#b91c1c]" />
+              Subway
               <ArrowUpRight className="h-3 w-3 opacity-60" />
             </a>
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 pb-20 pt-10 space-y-6">
-        <section className="space-y-3">
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Check your <span className="text-rose-400">landlord&apos;s court &amp; bedbug</span> history.
-          </h1>
-          <p className="max-w-2xl text-sm text-slate-400">
-            Search any NYC apartment building or management company LLC across HPD housing-court
-            litigation and mandatory annual bedbug filings.
-          </p>
-
-          <div className="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
-            <button
-              type="button"
-              onClick={() => setMode("address")}
-              className={`rounded-lg px-3 py-1.5 font-medium ${
-                mode === "address" ? "bg-slate-800 text-white" : "text-slate-400"
-              }`}
-            >
-              By Building Address
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("landlord")}
-              className={`rounded-lg px-3 py-1.5 font-medium ${
-                mode === "landlord" ? "bg-slate-800 text-white" : "text-slate-400"
-              }`}
-            >
-              By Landlord / LLC Name
-            </button>
+      <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
+        <section className="grid gap-8 border-b border-[#dfd3c6] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+          <div className="space-y-3">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#b91c1c]">
+              NYC HPD Court &amp; Pest Dossier
+            </div>
+            <h1 className="dk-display text-4xl font-semibold text-[#231a16] sm:text-5xl">
+              Check your landlord&apos;s court &amp; bedbug history.
+            </h1>
+            <p className="max-w-xl text-base leading-relaxed text-[#665850]">
+              Search any NYC apartment building or management LLC across HPD housing-court
+              litigation and mandatory annual bedbug filings.
+            </p>
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              runSearch(query);
-            }}
-            className="flex flex-col gap-2 sm:flex-row"
-          >
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
+          <div className="space-y-3">
+            <div className="inline-flex rounded-lg border border-[#dfd3c6] bg-white p-1 text-xs">
+              <button
+                type="button"
+                onClick={() => setMode("address")}
+                className={`rounded-md px-3 py-1 font-semibold ${
+                  mode === "address" ? "bg-[#231a16] text-white" : "text-[#665850]"
+                }`}
+              >
+                Building Address
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("landlord")}
+                className={`rounded-md px-3 py-1 font-semibold ${
+                  mode === "landlord" ? "bg-[#231a16] text-white" : "text-[#665850]"
+                }`}
+              >
+                Landlord / LLC
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                runSearch(query);
+              }}
+              className="flex items-center gap-2 rounded-xl border border-[#dfd3c6] bg-white p-1.5 shadow-sm"
+            >
+              <Search className="ml-2.5 h-4 w-4 shrink-0 text-[#665850]" />
               <input
                 type="text"
                 value={query}
@@ -159,117 +149,117 @@ export default function Home() {
                 placeholder={
                   mode === "address"
                     ? "Enter NYC address (e.g. 725 Bergen St, Brooklyn)..."
-                    : "Enter landlord / management LLC name..."
+                    : "Enter landlord / LLC name..."
                 }
-                className="w-full rounded-xl border border-slate-700 bg-slate-900 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-rose-400 focus:outline-none"
+                className="w-full bg-transparent py-2 text-sm text-[#231a16] placeholder-[#8c7b71] outline-none"
               />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="rounded-xl bg-rose-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-rose-300 disabled:opacity-60"
-            >
-              {loading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : "Search Records"}
-            </button>
-          </form>
-
-          <div className="flex flex-wrap gap-1.5">
-            {["725 Bergen St, Brooklyn, NY", "200 Eastern Pkwy, Brooklyn, NY"].map((p) => (
               <button
-                key={p}
-                type="button"
-                onClick={() => {
-                  setMode("address");
-                  runSearch(p, "address");
-                }}
-                className="rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-300 hover:border-rose-400/50"
+                type="submit"
+                disabled={loading}
+                className="shrink-0 rounded-lg bg-[#b91c1c] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:opacity-90 disabled:opacity-60"
               >
-                {p.replace(", Brooklyn, NY", " · BK")}
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
               </button>
-            ))}
+            </form>
+
+            <div className="flex flex-wrap gap-1.5">
+              {["725 Bergen St, Brooklyn, NY", "200 Eastern Pkwy, Brooklyn, NY"].map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => {
+                    setMode("address");
+                    runSearch(p, "address");
+                  }}
+                  className="rounded-lg border border-[#dfd3c6] bg-white px-2.5 py-1 text-xs font-medium text-[#665850] hover:bg-[#efe6dc]"
+                >
+                  {p.replace(", Brooklyn, NY", " · BK")}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
         {error && (
-          <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
+          <div className="mt-6 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800">
             {error}
           </div>
         )}
 
         {report && (
-          <section className="space-y-5">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5">
-              <div className="text-xs text-slate-400">Results for</div>
-              <h2 className="text-xl font-bold text-white">{report.query}</h2>
-              <div className="mt-3 flex flex-wrap gap-3 text-xs">
-                <span className="rounded-lg bg-slate-800 px-3 py-1.5 text-slate-200">
-                  Housing Court Cases: <strong>{report.litigation.length}</strong>
-                </span>
-                {report.mode === "address" && (
-                  <span className="rounded-lg bg-slate-800 px-3 py-1.5 text-slate-200">
-                    Bedbug Filings: <strong>{report.bedbugs.length}</strong>
-                  </span>
-                )}
+          <section className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+            <div className="space-y-4">
+              <div className="rounded-xl border border-[#dfd3c6] bg-white p-5">
+                <div className="font-mono text-[10px] uppercase tracking-widest text-[#665850]">
+                  Subject
+                </div>
+                <h2 className="dk-display mt-1 text-2xl font-semibold text-[#231a16]">
+                  {report.query}
+                </h2>
+                <div className="mt-4 grid grid-cols-2 divide-x divide-[#dfd3c6] border-t border-[#dfd3c6] pt-3">
+                  <div className="pr-3">
+                    <div className="font-mono text-[10px] uppercase text-[#665850]">Court Cases</div>
+                    <div className="text-xl font-bold tabular-nums">{report.litigation.length}</div>
+                  </div>
+                  {report.mode === "address" && (
+                    <div className="pl-3">
+                      <div className="font-mono text-[10px] uppercase text-[#665850]">Bedbug Filings</div>
+                      <div className="text-xl font-bold tabular-nums">{report.bedbugs.length}</div>
+                    </div>
+                  )}
+                </div>
               </div>
+
+              {report.mode === "address" && (
+                <div className="rounded-xl border border-[#dfd3c6] bg-white divide-y divide-[#dfd3c6] overflow-hidden">
+                  <div className="flex items-center gap-2 bg-[#efe6dc]/60 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#231a16]">
+                    <Bug className="h-3.5 w-3.5 text-[#b91c1c]" /> Annual Bedbug Filings
+                  </div>
+                  {report.bedbugs.length === 0 ? (
+                    <div className="p-4 text-xs text-[#665850]">No bedbug filings returned.</div>
+                  ) : (
+                    report.bedbugs.map((b) => (
+                      <div key={b.id} className="p-4 text-xs space-y-1">
+                        <div className="flex justify-between font-semibold">
+                          <span>Filed {b.filingDate}</span>
+                          <span className="text-[#665850]">{b.totalUnits} units</span>
+                        </div>
+                        <div className="flex gap-3 font-mono text-[11px]">
+                          <span className={b.infestedUnits > 0 ? "text-[#b91c1c] font-bold" : "text-emerald-700"}>
+                            Infested: {b.infestedUnits}
+                          </span>
+                          <span className="text-[#665850]">Eradicated: {b.eradicatedUnits}</span>
+                          <span className="text-[#665850]">Re-infested: {b.reinfestedUnits}</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
             </div>
 
-            {report.mode === "address" && (
-              <div className="space-y-2.5">
-                <h3 className="text-sm font-semibold text-white flex items-center gap-1.5">
-                  <Bug className="h-4 w-4 text-rose-400" /> Annual Bedbug Filings
-                </h3>
-                {report.bedbugs.length === 0 ? (
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-xs text-slate-400">
-                    No bedbug filings returned for this building.
-                  </div>
-                ) : (
-                  report.bedbugs.map((b) => (
-                    <div
-                      key={b.id}
-                      className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 flex flex-wrap items-center justify-between gap-2 text-xs"
-                    >
-                      <div>
-                        <span className="font-semibold text-white">Filed {b.filingDate}</span>
-                        <span className="ml-2 text-slate-400">({b.totalUnits} units)</span>
-                      </div>
-                      <div className="flex gap-3">
-                        <span className={b.infestedUnits > 0 ? "text-rose-400 font-semibold" : "text-emerald-400"}>
-                          Infested: {b.infestedUnits}
-                        </span>
-                        <span className="text-slate-300">Eradicated: {b.eradicatedUnits}</span>
-                        <span className="text-slate-400">Re-infested: {b.reinfestedUnits}</span>
-                      </div>
-                    </div>
-                  ))
-                )}
+            <div className="rounded-xl border border-[#dfd3c6] bg-white divide-y divide-[#dfd3c6] overflow-hidden self-start">
+              <div className="flex items-center gap-2 bg-[#efe6dc]/60 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#231a16]">
+                <Gavel className="h-3.5 w-3.5 text-[#b91c1c]" /> HPD Housing Court Litigation
               </div>
-            )}
-
-            <div className="space-y-2.5">
-              <h3 className="text-sm font-semibold text-white flex items-center gap-1.5">
-                <Gavel className="h-4 w-4 text-amber-400" /> HPD Housing Court Litigation
-              </h3>
               {report.litigation.length === 0 ? (
-                <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-xs text-slate-400">
+                <div className="p-6 text-center text-sm text-[#665850]">
                   No HPD housing-court litigation records returned.
                 </div>
               ) : (
                 report.litigation.map((l) => (
-                  <div
-                    key={l.id}
-                    className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-1 text-xs"
-                  >
+                  <div key={l.id} className="p-4 space-y-1 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-white">
-                        {l.caseType} • {l.status}
+                      <span className="font-semibold text-[#231a16]">
+                        {l.caseType} · {l.status}
                       </span>
-                      <span className="text-slate-500">{l.openDate}</span>
+                      <span className="font-mono text-[11px] text-[#665850]">{l.openDate}</span>
                     </div>
-                    <div className="text-slate-300">
-                      Respondent: <span className="font-medium text-white">{l.respondent}</span>
+                    <div className="text-[#665850]">
+                      Respondent: <span className="font-semibold text-[#231a16]">{l.respondent}</span>
                     </div>
-                    <div className="text-slate-400">
-                      {l.address} {l.zip} {l.judgement ? `• Judgement: ${l.judgement}` : ""}
+                    <div className="font-mono text-[11px] text-[#8c7b71]">
+                      {l.address} {l.zip} {l.judgement ? `· Judgement: ${l.judgement}` : ""}
                     </div>
                   </div>
                 ))
