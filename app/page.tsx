@@ -75,15 +75,15 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-[#dfd3c6] bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-baseline gap-2">
-            <span className="dk-display text-xl font-bold text-[#231a16]">LandlordCheck</span>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-[#b91c1c]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+          <div className="flex items-baseline gap-2 min-w-0">
+            <span className="dk-display text-lg sm:text-xl font-bold text-[#231a16] whitespace-nowrap">LandlordCheck</span>
+            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-widest text-[#b91c1c]">
               landlord.checkmyblock.me
             </span>
           </div>
 
-          <nav className="flex items-center gap-3 text-xs font-medium text-[#665850]">
+          <nav className="flex shrink-0 items-center gap-2.5 sm:gap-3 text-xs font-medium text-[#665850]">
             <a href="https://www.checkmyblock.me" className="hover:underline">
               CheckMyBlock
             </a>
