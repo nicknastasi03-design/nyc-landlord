@@ -75,10 +75,12 @@ export default function Home() {
 
   useEffect(() => {
     const addr = new URLSearchParams(window.location.search).get("address");
-    if (addr) {
+    if (!addr) return;
+    const t = setTimeout(() => {
       setMode("address");
       runSearch(addr, "address");
-    }
+    }, 0);
+    return () => clearTimeout(t);
   }, [runSearch]);
 
   return (
