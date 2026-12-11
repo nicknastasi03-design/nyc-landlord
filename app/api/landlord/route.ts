@@ -51,6 +51,7 @@ export async function GET(request: NextRequest) {
           zip: r.zip || "",
         })),
         bedbugs: [],
+        feedsOk: { litigation: true, bedbugs: true },
       });
     }
 
@@ -118,6 +119,13 @@ export async function GET(request: NextRequest) {
           }))
         : [];
 
+    const feedsOk = {
+      litigation: litRes.status === "fulfilled",
+      bedbugs: bugRes.status === "fulfilled",
+    };
+    // Never let the CDN cache a response where a feed failed.
+    const allOk = feedsOk.litigation && feedsOk.bedbugs;
+
     return NextResponse.json(
       {
         mode: "address",
@@ -125,8 +133,15 @@ export async function GET(request: NextRequest) {
         bin: bin || null,
         litigation,
         bedbugs,
+        feedsOk,
       },
-      { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200" } }
+      {
+        headers: {
+          "Cache-Control": allOk
+            ? "public, s-maxage=3600, stale-while-revalidate=7200"
+            : "no-store",
+        },
+      }
     );
   } catch (err) {
     return NextResponse.json(

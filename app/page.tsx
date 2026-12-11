@@ -38,6 +38,14 @@ interface LandlordReport {
   bin?: string | null;
   litigation: LitigationRow[];
   bedbugs: BedbugRow[];
+  feedsOk?: { litigation: boolean; bedbugs: boolean };
+}
+
+function failedFeeds(r: LandlordReport) {
+  const out: string[] = [];
+  if (r.feedsOk && !r.feedsOk.litigation) out.push("HPD court cases");
+  if (r.feedsOk && !r.feedsOk.bedbugs) out.push("bedbug filings");
+  return out;
 }
 
 export default function Home() {
@@ -213,6 +221,15 @@ export default function Home() {
           </div>
         )}
 
+        {report && failedFeeds(report).length > 0 && (
+          <div
+            role="status"
+            className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+          >
+            Some city data didn&apos;t load ({failedFeeds(report).join(", ")}). Try again in a minute.
+          </div>
+        )}
+
         {report && (
           <section aria-live="polite" aria-busy={loading} className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
             <div className="space-y-4">
@@ -226,18 +243,20 @@ export default function Home() {
                 <div className="mt-4 grid grid-cols-2 divide-x divide-[#dfd3c6] border-t border-[#dfd3c6] pt-3">
                   <div className="pr-3">
                     <div className="font-mono text-[10px] uppercase text-[#665850]">Court Cases</div>
-                    <div className="text-xl font-bold tabular-nums">{report.litigation.length}</div>
+                    <div className="text-xl font-bold tabular-nums">{report.feedsOk?.litigation === false ? "n/a" : report.litigation.length}
+                    </div>
                   </div>
                   {report.mode === "address" && (
                     <div className="pl-3">
                       <div className="font-mono text-[10px] uppercase text-[#665850]">Bedbug Filings</div>
-                      <div className="text-xl font-bold tabular-nums">{report.bedbugs.length}</div>
+                      <div className="text-xl font-bold tabular-nums">{report.feedsOk?.bedbugs === false ? "n/a" : report.bedbugs.length}
+                      </div>
                     </div>
                   )}
                 </div>
 
                 {/* Tenant-Friendliness Meter */}
-                {(() => {
+                {report.feedsOk?.litigation !== false && report.feedsOk?.bedbugs !== false && (() => {
                   const infested = report.bedbugs.reduce((s, b) => s + b.infestedUnits, 0);
                   const score = Math.max(
                     1,
@@ -269,7 +288,9 @@ export default function Home() {
                   <div className="flex items-center gap-2 bg-[#efe6dc]/60 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#231a16]">
                     <Bug className="h-3.5 w-3.5 text-[#b91c1c]" /> Annual Bedbug Filings
                   </div>
-                  {report.bedbugs.length === 0 ? (
+                  {report.feedsOk?.bedbugs === false ? (
+                    <div className="p-4 text-xs text-[#665850]">Bedbug filings unavailable right now.</div>
+                  ) : report.bedbugs.length === 0 ? (
                     <div className="p-4 text-xs text-[#665850]">No bedbug filings returned.</div>
                   ) : (
                     report.bedbugs.map((b) => (
@@ -296,7 +317,11 @@ export default function Home() {
               <div className="flex items-center gap-2 bg-[#efe6dc]/60 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#231a16]">
                 <Gavel className="h-3.5 w-3.5 text-[#b91c1c]" /> HPD Housing Court Litigation
               </div>
-              {report.litigation.length === 0 ? (
+              {report.feedsOk?.litigation === false ? (
+                <div className="p-6 text-center text-sm text-[#665850]">
+                  Court records unavailable right now.
+                </div>
+              ) : report.litigation.length === 0 ? (
                 <div className="p-6 text-center text-sm text-[#665850]">
                   No HPD housing-court litigation records returned.
                 </div>
