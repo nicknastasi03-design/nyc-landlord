@@ -12,9 +12,18 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://nycnow.app"),
   title: "LandlordCheck NYC — Housing Court Litigation & Bedbug History",
   description:
     "Check any NYC landlord LLC or apartment building for HPD housing-court litigation and annual bedbug filings.",
+  // This app also answers on its own domains. nycnow.app is the address search engines should index.
+  alternates: { canonical: "https://nycnow.app/landlord" },
+  openGraph: {
+    type: "website",
+    siteName: "NYC Now",
+    url: "https://nycnow.app/landlord",
+    locale: "en_US",
+  },
 };
 
 export default function RootLayout({
