@@ -98,7 +98,7 @@ export default function Home() {
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
         <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div className="space-y-3">
-            <div className="text-[13px] font-semibold text-[var(--c-accent)]">
+            <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
               NYC HPD Court &amp; Pest Dossier
             </div>
             <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
@@ -122,7 +122,7 @@ export default function Home() {
                 type="button"
                 onClick={() => setMode("address")}
                 className={`rounded-md px-3 py-1 font-semibold ${
-                  mode === "address" ? "bg-[var(--c-graphite)] text-white" : "text-[var(--c-muted)]"
+                  mode === "address" ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
                 }`}
               >
                 Building Address
@@ -131,7 +131,7 @@ export default function Home() {
                 type="button"
                 onClick={() => setMode("landlord")}
                 className={`rounded-md px-3 py-1 font-semibold ${
-                  mode === "landlord" ? "bg-[var(--c-graphite)] text-white" : "text-[var(--c-muted)]"
+                  mode === "landlord" ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
                 }`}
               >
                 Landlord / LLC
@@ -161,7 +161,7 @@ export default function Home() {
                 type="submit"
                 disabled={loading}
                 data-magnetic="0.28"
-                className="shrink-0 rounded-lg nn-key px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                className="shrink-0 rounded-lg nn-key px-4 py-2 text-[0.8125rem] font-semibold text-[var(--c-surface)] hover:opacity-90 disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
               </button>
@@ -204,7 +204,7 @@ export default function Home() {
           <section aria-live="polite" aria-busy={loading} className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
             <div className="space-y-4">
               <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] p-5">
-                <div className="text-[13px] text-[var(--c-muted)]">
+                <div className="text-[0.8125rem] text-[var(--c-muted)]">
                   Subject
                 </div>
                 <h2 className="dk-display mt-1 text-2xl font-semibold text-[var(--c-ink)]">
@@ -212,13 +212,13 @@ export default function Home() {
                 </h2>
                 <div className="mt-4 grid grid-cols-2 divide-x divide-[var(--c-border)] border-t border-[var(--c-border)] pt-3">
                   <div className="pr-3">
-                    <div className="text-[13px] text-[var(--c-muted)]">Court Cases</div>
+                    <div className="text-[0.8125rem] text-[var(--c-muted)]">Court Cases</div>
                     <div className="text-xl font-bold tabular-nums">{report.feedsOk?.litigation === false ? "n/a" : report.litigation.length}
                     </div>
                   </div>
                   {report.mode === "address" && (
                     <div className="pl-3">
-                      <div className="text-[13px] text-[var(--c-muted)]">Bedbug Filings</div>
+                      <div className="text-[0.8125rem] text-[var(--c-muted)]">Bedbug Filings</div>
                       <div className="text-xl font-bold tabular-nums">{report.feedsOk?.bedbugs === false ? "n/a" : report.bedbugs.length}
                       </div>
                     </div>
@@ -235,7 +235,7 @@ export default function Home() {
                   const pct = Math.round(score * 10);
                   return (
                     <div className="mt-4 border-t border-[var(--c-border)] pt-3 space-y-1.5">
-                      <div className="flex justify-between text-[13px]">
+                      <div className="flex justify-between text-[0.8125rem]">
                         <span className="text-[var(--c-muted)]">Landlord score</span>
                         <span className="font-bold text-[var(--c-ink)]">{score.toFixed(1)} / 10</span>
                       </div>
@@ -255,7 +255,7 @@ export default function Home() {
 
               {report.mode === "address" && (
                 <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)] overflow-hidden">
-                  <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[13px] font-semibold text-[var(--c-ink)]">
+                  <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
                     <Bug className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Annual Bedbug Filings
                   </div>
                   {report.feedsOk?.bedbugs === false ? (
@@ -269,7 +269,7 @@ export default function Home() {
                           <span>Filed {b.filingDate}</span>
                           <span className="text-[var(--c-muted)]">{b.totalUnits} units</span>
                         </div>
-                        <div className="flex gap-3 text-[13px]">
+                        <div className="flex gap-3 text-[0.8125rem]">
                           <span className={b.infestedUnits > 0 ? "text-[var(--c-bad)] font-bold" : "text-[var(--c-ok)]"}>
                             Infested: {b.infestedUnits}
                           </span>
@@ -284,7 +284,7 @@ export default function Home() {
             </div>
 
             <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)] overflow-hidden self-start">
-              <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[13px] font-semibold text-[var(--c-ink)]">
+              <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
                 <Gavel className="h-3.5 w-3.5 text-[var(--c-accent)]" /> HPD Housing Court Litigation
               </div>
               {report.feedsOk?.litigation === false ? (
@@ -302,12 +302,12 @@ export default function Home() {
                       <span className="font-semibold text-[var(--c-ink)]">
                         {l.caseType} · {l.status}
                       </span>
-                      <span className="text-[13px] text-[var(--c-muted)]">{l.openDate}</span>
+                      <span className="text-[0.8125rem] text-[var(--c-muted)]">{l.openDate}</span>
                     </div>
                     <div className="text-[var(--c-muted)]">
                       Respondent: <span className="font-semibold text-[var(--c-ink)]">{l.respondent}</span>
                     </div>
-                    <div className="text-[13px] text-[var(--c-subtle)]">
+                    <div className="text-[0.8125rem] text-[var(--c-subtle)]">
                       {l.address} {l.zip} {l.judgement ? `· Judgement: ${l.judgement}` : ""}
                     </div>
                   </div>
