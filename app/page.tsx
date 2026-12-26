@@ -3,7 +3,7 @@
 import { BASE } from "@/lib/base";
 import { useCallback, useEffect, useRef, useState } from "react";
 import MotionShell from "@/components/MotionShell";
-import ToolDrawing from "@/components/ToolDrawing";
+import ToolModel, { ToolLcd } from "@/components/ToolModel";
 import {
   ArrowUpRight,
   Bug,
@@ -96,7 +96,7 @@ export default function Home() {
     <div className="min-h-screen overflow-x-hidden">
       <MotionShell />
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
-        <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+        <section className="nn-hero">
           <div className="space-y-3">
             <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
               NYC HPD Court &amp; Pest Dossier
@@ -115,14 +115,16 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="space-y-3">
-            <ToolDrawing className="mb-6 hidden lg:block" />
-            <div className="inline-flex rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] p-1 text-xs">
+          <ToolModel slug="landlord" />
+          <div className="nn-deck">
+            <ToolLcd label={report?.query} value={report && report.feedsOk?.litigation !== false ? report.litigation.length : undefined} note={report && report.feedsOk?.litigation !== false ? "housing court cases found" : loading ? "Reading HPD records" : "Enter an address or an LLC"} busy={loading} />
+            <div className="nn-ctl">
+            <div className="nn-keys justify-self-start">
               <button
                 type="button"
                 onClick={() => setMode("address")}
-                className={`rounded-md px-3 py-1 font-semibold ${
-                  mode === "address" ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
+                className={`nn-k ${
+                  mode === "address" ? "is-on" : ""
                 }`}
               >
                 Building Address
@@ -130,8 +132,8 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setMode("landlord")}
-                className={`rounded-md px-3 py-1 font-semibold ${
-                  mode === "landlord" ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
+                className={`nn-k ${
+                  mode === "landlord" ? "is-on" : ""
                 }`}
               >
                 Landlord / LLC
@@ -176,17 +178,18 @@ export default function Home() {
                     setMode("address");
                     runSearch(p, "address");
                   }}
-                  className="rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] px-2.5 py-1 text-xs font-medium text-[var(--c-muted)] hover:bg-[var(--c-surface-2)]"
+                  className="nn-k"
                 >
                   {p.replace(", Brooklyn, NY", " · BK")}
                 </button>
               ))}
             </div>
+            </div>
           </div>
         </section>
 
         {error && (
-          <div className="mt-6 rounded-xl border border-[var(--c-bad)] bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
+          <div className="nn-note mt-6 bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
             {error}
           </div>
         )}
@@ -194,7 +197,7 @@ export default function Home() {
         {report && failedFeeds(report).length > 0 && (
           <div
             role="status"
-            className="mt-6 rounded-xl border border-[var(--c-warn)] bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
+            className="nn-note mt-6 bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
           >
             Some city data didn&apos;t load ({failedFeeds(report).join(", ")}). Try again in a minute.
           </div>
@@ -203,7 +206,7 @@ export default function Home() {
         {report && (
           <section aria-live="polite" aria-busy={loading} className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
             <div className="space-y-4">
-              <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] p-5">
+              <div className="nn-sheet">
                 <div className="text-[0.8125rem] text-[var(--c-muted)]">
                   Subject
                 </div>
@@ -254,7 +257,7 @@ export default function Home() {
               </div>
 
               {report.mode === "address" && (
-                <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)] overflow-hidden">
+                <div className="nn-sheet divide-y divide-[var(--c-border)]">
                   <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
                     <Bug className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Annual Bedbug Filings
                   </div>
@@ -283,7 +286,7 @@ export default function Home() {
               )}
             </div>
 
-            <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)] overflow-hidden self-start">
+            <div className="nn-sheet divide-y divide-[var(--c-border)] self-start">
               <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
                 <Gavel className="h-3.5 w-3.5 text-[var(--c-accent)]" /> HPD Housing Court Litigation
               </div>
