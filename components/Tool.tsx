@@ -27,6 +27,8 @@ interface LitigationRow {
 interface BedbugRow {
   id: string;
   filingDate: string;
+  periodStart: string;
+  periodEnd: string;
   totalUnits: number;
   infestedUnits: number;
   eradicatedUnits: number;
@@ -39,6 +41,9 @@ interface LandlordReport {
   bin?: string | null;
   litigation: LitigationRow[];
   bedbugs: BedbugRow[];
+  /** All matching records. null if the count did not load. */
+  litigationTotal?: number | null;
+  bedbugsTotal?: number | null;
   feedsOk?: { litigation: boolean; bedbugs: boolean };
 }
 
@@ -57,6 +62,20 @@ function failedFeeds(r: LandlordReport) {
   if (r.feedsOk && !r.feedsOk.litigation) out.push("HPD court cases");
   if (r.feedsOk && !r.feedsOk.bedbugs) out.push("bedbug filings");
   return out;
+}
+
+// The API returns at most this many rows of each kind.
+const LIT_CAP = { address: 25, landlord: 35 };
+const BUG_CAP = 10;
+
+/** "2024-11" to "Nov 2024". */
+function month(ym: string) {
+  return new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+/** The true total, or "25+" when the count is missing and the list is full. */
+function total(count: number | null | undefined, shown: number, cap: number) {
+  return count ?? (shown >= cap ? `${cap}+` : shown);
 }
 
 export default function Tool({ children }: { children?: ReactNode }) {
@@ -103,6 +122,11 @@ export default function Tool({ children }: { children?: ReactNode }) {
     return () => clearTimeout(t);
   }, [runSearch]);
 
+  const litTotal = report ? total(report.litigationTotal, report.litigation.length, LIT_CAP[report.mode]) : 0;
+  const bugTotal = report ? total(report.bedbugsTotal, report.bedbugs.length, BUG_CAP) : 0;
+  const moreLit = report ? String(litTotal) !== String(report.litigation.length) : false;
+  const moreBugs = report ? String(bugTotal) !== String(report.bedbugs.length) : false;
+
   return (
     <div className="min-h-screen overflow-x-hidden">
       <MotionShell />
@@ -110,25 +134,25 @@ export default function Tool({ children }: { children?: ReactNode }) {
         <section className="nn-hero">
           <div className="space-y-3">
             <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
-              NYC HPD Court &amp; Pest Dossier
+              From city housing records (HPD)
             </div>
             <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
               <span className="line-mask">
-                <span className="reveal-item">Check your landlord&apos;s</span>
+                <span className="reveal-item">NYC landlord lookup:</span>
               </span>{" "}
               <span className="line-mask">
-                <span className="reveal-item">court &amp; bedbug history.</span>
+                <span className="reveal-item">court cases and bedbugs.</span>
               </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
-              Search any NYC apartment building or management LLC across HPD housing-court
-              litigation and mandatory annual bedbug filings.
+              Search a building address to see its HPD housing court cases and bedbug reports.
+              Search a landlord or LLC name to see court cases. Eviction cases are not included.
             </p>
           </div>
 
           <ToolModel slug="landlord" />
           <div className="nn-deck">
-            <ToolLcd label={report?.query} value={report && report.feedsOk?.litigation !== false ? report.litigation.length : undefined} note={report && report.feedsOk?.litigation !== false ? "housing court cases found" : loading ? "Reading HPD records" : "Enter an address or an LLC"} busy={loading} />
+            <ToolLcd label={report?.query} value={report && report.feedsOk?.litigation !== false ? litTotal : undefined} note={report && report.feedsOk?.litigation !== false ? "HPD case records found" : loading ? "Reading HPD records" : "Enter an address or an LLC"} busy={loading} />
             <div className="nn-ctl">
             <div className="nn-keys justify-self-start">
               <button
@@ -165,8 +189,8 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={
                   mode === "address"
-                    ? "Enter NYC address (e.g. 725 Bergen St, Brooklyn)..."
-                    : "Enter landlord / LLC name..."
+                    ? "e.g. 530 East 169 Street, Bronx"
+                    : "Landlord or LLC name"
                 }
                 className="w-full bg-transparent py-2 text-sm text-[var(--c-ink)] placeholder-[var(--c-subtle)] outline-none"
               />
@@ -181,7 +205,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
             </form>
 
             <div className="flex flex-wrap gap-1.5">
-              {["725 Bergen St, Brooklyn, NY", "200 Eastern Pkwy, Brooklyn, NY"].map((p) => (
+              {["530 East 169 Street, Bronx, NY", "1055 University Avenue, Bronx, NY"].map((p) => (
                 <button
                   key={p}
                   type="button"
@@ -191,7 +215,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                   }}
                   className="nn-k"
                 >
-                  {p.replace(", Brooklyn, NY", " · BK")}
+                  {p.replace(", Bronx, NY", " · BX")}
                 </button>
               ))}
             </div>
@@ -227,55 +251,28 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 <div className="mt-4 grid grid-cols-2 divide-x divide-[var(--c-border)] border-t border-[var(--c-border)] pt-3">
                   <div className="pr-3">
                     <div className="text-[0.8125rem] text-[var(--c-muted)]">Court Cases</div>
-                    <div className="text-xl font-bold tabular-nums">{report.feedsOk?.litigation === false ? "n/a" : report.litigation.length}
+                    <div className="text-xl font-bold tabular-nums">{report.feedsOk?.litigation === false ? "n/a" : litTotal}
                     </div>
                   </div>
                   {report.mode === "address" && (
                     <div className="pl-3">
                       <div className="text-[0.8125rem] text-[var(--c-muted)]">Bedbug Filings</div>
-                      <div className="text-xl font-bold tabular-nums">{report.feedsOk?.bedbugs === false ? "n/a" : report.bedbugs.length}
+                      <div className="text-xl font-bold tabular-nums">{report.feedsOk?.bedbugs === false ? "n/a" : bugTotal}
                       </div>
                     </div>
                   )}
                 </div>
-
-                {/* Tenant-Friendliness Meter */}
-                {report.feedsOk?.litigation !== false && report.feedsOk?.bedbugs !== false && (() => {
-                  const infested = report.bedbugs.reduce((s, b) => s + b.infestedUnits, 0);
-                  const score = Math.max(
-                    1,
-                    Math.min(10, 9.5 - report.litigation.length * 0.45 - infested * 0.8)
-                  );
-                  const pct = Math.round(score * 10);
-                  return (
-                    <div className="mt-4 border-t border-[var(--c-border)] pt-3 space-y-1.5">
-                      <div className="flex justify-between text-[0.8125rem]">
-                        <span className="text-[var(--c-muted)]">Landlord score</span>
-                        <span className="font-bold text-[var(--c-ink)]">{score.toFixed(1)} / 10</span>
-                      </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--c-surface-2)]">
-                        <div
-                          className="h-full transition-all duration-500"
-                          style={{
-                            width: `${pct}%`,
-                            background: score >= 7.5 ? "var(--c-mint)" : score >= 5 ? "#c98a1b" : "var(--c-bad)",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })()}
               </div>
 
               {report.mode === "address" && (
                 <div className="nn-sheet divide-y divide-[var(--c-border)]">
                   <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
-                    <Bug className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Annual Bedbug Filings
+                    <Bug className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Annual Bedbug Filings{moreBugs ? ` (latest ${report.bedbugs.length})` : ""}
                   </div>
                   {report.feedsOk?.bedbugs === false ? (
                     <div className="p-4 text-xs text-[var(--c-muted)]">Bedbug filings unavailable right now.</div>
                   ) : report.bedbugs.length === 0 ? (
-                    <div className="p-4 text-xs text-[var(--c-muted)]">No bedbug filings returned.</div>
+                    <div className="p-4 text-xs text-[var(--c-muted)]">No bedbug filings found.</div>
                   ) : (
                     report.bedbugs.map((b) => (
                       <div key={b.id} className="p-4 text-xs space-y-1">
@@ -283,7 +280,10 @@ export default function Tool({ children }: { children?: ReactNode }) {
                           <span>Filed {b.filingDate}</span>
                           <span className="text-[var(--c-muted)]">{b.totalUnits} units</span>
                         </div>
-                        <div className="flex gap-3 text-[0.8125rem]">
+                        {b.periodStart && b.periodEnd && (
+                          <div className="text-[var(--c-muted)]">Covers {month(b.periodStart)} to {month(b.periodEnd)}</div>
+                        )}
+                        <div className="flex flex-wrap gap-x-3 text-[0.8125rem]">
                           <span className={b.infestedUnits > 0 ? "text-[var(--c-bad)] font-bold" : "text-[var(--c-ok)]"}>
                             Infested: {b.infestedUnits}
                           </span>
@@ -299,7 +299,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
             <div className="nn-sheet divide-y divide-[var(--c-border)] self-start">
               <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
-                <Gavel className="h-3.5 w-3.5 text-[var(--c-accent)]" /> HPD Housing Court Litigation
+                <Gavel className="h-3.5 w-3.5 text-[var(--c-accent)]" /> HPD Housing Court Litigation{moreLit ? ` (latest ${report.litigation.length} of ${litTotal})` : ""}
               </div>
               {report.feedsOk?.litigation === false ? (
                 <div className="p-6 text-center text-sm text-[var(--c-muted)]">
@@ -307,7 +307,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 </div>
               ) : report.litigation.length === 0 ? (
                 <div className="p-6 text-center text-sm text-[var(--c-muted)]">
-                  No HPD housing-court litigation records returned.
+                  No HPD court cases found.
                 </div>
               ) : (
                 report.litigation.map((l) => (

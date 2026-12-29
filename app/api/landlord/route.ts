@@ -22,6 +22,18 @@ async function fetchJson<T>(url: string): Promise<T> {
   }
 }
 
+/** How many rows match in total. The lists below only hold the latest few. */
+async function countRows(url: string, where: string): Promise<number | null> {
+  try {
+    const rows = await fetchJson<Array<{ count?: string }>>(
+      `${url}?$select=${encodeURIComponent("count(*)")}&$where=${encodeURIComponent(where)}`
+    );
+    return rows[0]?.count === undefined ? null : Number(rows[0].count);
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
   const address = sp.get("address")?.trim();
@@ -34,10 +46,12 @@ export async function GET(request: NextRequest) {
   try {
     if (landlord) {
       const safe = landlord.replace(/'/g, "''").toUpperCase();
-      const litUrl = `${HPD_LIT_URL}?$where=${encodeURIComponent(
-        `upper(respondent) like '%${safe}%'`
-      )}&$order=${encodeURIComponent("caseopendate DESC")}&$limit=35`;
-      const rows = await fetchJson<Array<Record<string, string>>>(litUrl);
+      const where = `upper(respondent) like '%${safe}%'`;
+      const litUrl = `${HPD_LIT_URL}?$where=${encodeURIComponent(where)}&$order=${encodeURIComponent("caseopendate DESC NULL LAST")}&$limit=35`;
+      const [rows, litigationTotal] = await Promise.all([
+        fetchJson<Array<Record<string, string>>>(litUrl),
+        countRows(HPD_LIT_URL, where),
+      ]);
       return NextResponse.json({
         mode: "landlord",
         query: landlord,
@@ -51,7 +65,9 @@ export async function GET(request: NextRequest) {
           address: [r.housenumber, r.streetname].filter(Boolean).join(" "),
           zip: r.zip || "",
         })),
+        litigationTotal,
         bedbugs: [],
+        bedbugsTotal: null,
         feedsOk: { litigation: true, bedbugs: true },
       });
     }
@@ -76,15 +92,17 @@ export async function GET(request: NextRequest) {
     const bin = feat.properties.addendum?.pad?.bin;
     const bbl = feat.properties.addendum?.pad?.bbl;
 
-    const litWhere = bin ? `bin='${bin}'` : `zip='${feat.properties.postalcode || ""}'`;
-    const bugWhere = bbl
-      ? `bbl='${bbl}'`
-      : `postcode='${feat.properties.postalcode || ""}'`;
+    // Without a real building number (or with a placeholder like 2000000) we would show other buildings' records as this one's.
+    if (!bin || !bbl || /^[1-5]0{6}$/.test(bin)) {
+      return NextResponse.json({ error: NO_ADDRESS }, { status: 404 });
+    }
+    const litWhere = `bin='${bin}'`;
+    const bugWhere = `bbl='${bbl}'`;
 
-    const [litRes, bugRes] = await Promise.allSettled([
+    const [litRes, bugRes, litCount, bugCount] = await Promise.allSettled([
       fetchJson<Array<Record<string, string>>>(
         `${HPD_LIT_URL}?$where=${encodeURIComponent(litWhere)}&$order=${encodeURIComponent(
-          "caseopendate DESC"
+          "caseopendate DESC NULL LAST"
         )}&$limit=25`
       ),
       fetchJson<Array<Record<string, string>>>(
@@ -92,7 +110,11 @@ export async function GET(request: NextRequest) {
           "filing_date DESC"
         )}&$limit=10`
       ),
+      countRows(HPD_LIT_URL, litWhere),
+      countRows(BEDBUG_URL, bugWhere),
     ]);
+    const litigationTotal = litCount.status === "fulfilled" ? litCount.value : null;
+    const bedbugsTotal = bugCount.status === "fulfilled" ? bugCount.value : null;
 
     const litigation =
       litRes.status === "fulfilled"
@@ -113,6 +135,8 @@ export async function GET(request: NextRequest) {
         ? bugRes.value.map((b, i) => ({
             id: `${b.building_id || i}-${b.filing_date}`,
             filingDate: (b.filing_date || "").slice(0, 10),
+            periodStart: (b.filing_period_start_date || "").slice(0, 7),
+            periodEnd: (b.filling_period_end_date || "").slice(0, 7), // the city spells it "filling"
             totalUnits: Number(b.of_dwelling_units || 0),
             infestedUnits: Number(b.infested_dwelling_unit_count || 0),
             eradicatedUnits: Number(b.eradicated_unit_count || 0),
@@ -125,15 +149,17 @@ export async function GET(request: NextRequest) {
       bedbugs: bugRes.status === "fulfilled",
     };
     // Never let the CDN cache a response where a feed failed.
-    const allOk = feedsOk.litigation && feedsOk.bedbugs;
+    const allOk = feedsOk.litigation && feedsOk.bedbugs && litigationTotal !== null && bedbugsTotal !== null;
 
     return NextResponse.json(
       {
         mode: "address",
         query: feat.properties.label,
-        bin: bin || null,
+        bin,
         litigation,
+        litigationTotal,
         bedbugs,
+        bedbugsTotal,
         feedsOk,
       },
       {
