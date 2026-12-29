@@ -107,6 +107,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
       setReport(json as LandlordReport);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
+      setReport(null); // never leave the last address's results under an error
       setError(e instanceof Error ? e.message : "Failed to load records");
     } finally {
       if (abortRef.current === controller) setLoading(false);

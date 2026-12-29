@@ -22,6 +22,12 @@ async function fetchJson<T>(url: string): Promise<T> {
   }
 }
 
+/** The city's records hold a few impossible future dates. Show those as unknown. */
+function pastDay(d?: string): string {
+  const day = (d || "").slice(0, 10);
+  return day > new Date().toISOString().slice(0, 10) ? "" : day;
+}
+
 /** How many rows match in total. The lists below only hold the latest few. */
 async function countRows(url: string, where: string): Promise<number | null> {
   try {
@@ -45,7 +51,11 @@ export async function GET(request: NextRequest) {
 
   try {
     if (landlord) {
-      const safe = landlord.replace(/'/g, "''").toUpperCase();
+      const name = landlord.replace(/[%_]/g, " ").replace(/\s+/g, " ").trim(); // % and _ match anything in the city's search
+      if (name.replace(/[^\p{L}\p{N}]/gu, "").length < 3) {
+        return NextResponse.json({ error: "Enter at least three letters of the landlord or company name." }, { status: 400 });
+      }
+      const safe = name.replace(/'/g, "''").toUpperCase();
       const where = `upper(respondent) like '%${safe}%'`;
       const litUrl = `${HPD_LIT_URL}?$where=${encodeURIComponent(where)}&$order=${encodeURIComponent("caseopendate DESC NULL LAST")}&$limit=35`;
       const [rows, litigationTotal] = await Promise.all([
@@ -59,12 +69,12 @@ export async function GET(request: NextRequest) {
           id: r.litigationid || `lit-${i}`,
           caseType: r.casetype || "Housing Case",
           status: r.casestatus || "Unknown",
-          openDate: (r.caseopendate || "").slice(0, 10),
+          openDate: pastDay(r.caseopendate),
           judgement: r.casejudgement || "",
           respondent: r.respondent || landlord,
           address: [r.housenumber, r.streetname].filter(Boolean).join(" "),
           zip: r.zip || "",
-        })),
+        })).sort((a, b) => b.openDate.localeCompare(a.openDate)),
         litigationTotal,
         bedbugs: [],
         bedbugsTotal: null,
@@ -122,7 +132,7 @@ export async function GET(request: NextRequest) {
             id: r.litigationid || `lit-${i}`,
             caseType: r.casetype || "Housing Case",
             status: r.casestatus || "Unknown",
-            openDate: (r.caseopendate || "").slice(0, 10),
+            openDate: pastDay(r.caseopendate),
             judgement: r.casejudgement || "",
             respondent: r.respondent || "Owner / Management",
             address: [r.housenumber, r.streetname].filter(Boolean).join(" "),
