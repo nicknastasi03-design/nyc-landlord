@@ -2,6 +2,7 @@
 
 import { BASE } from "@/lib/base";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import GetHelp from "@/components/GetHelp";
 import MotionShell from "@/components/MotionShell";
 import ToolModel, { ToolLcd } from "@/components/ToolModel";
 import {
@@ -39,6 +40,16 @@ interface LandlordReport {
   litigation: LitigationRow[];
   bedbugs: BedbugRow[];
   feedsOk?: { litigation: boolean; bedbugs: boolean };
+}
+
+/** Open city cases on this building hint at what a tenant there may need. */
+function tenantHelp(r: LandlordReport | null): { situation?: string; why?: string } {
+  const open = (r?.litigation ?? []).filter((l) => !/CLOSED/i.test(l.status));
+  if (open.some((l) => /HARR?ASS?MENT/i.test(l.caseType)))
+    return { situation: "harassment", why: "There's an open tenant harassment case here. If it's happening to you, start with these." };
+  if (open.some((l) => /HEAT/i.test(l.caseType)))
+    return { situation: "repairs", why: "There's an open heat and hot water case here. If you're without either, start with these." };
+  return { situation: "repairs" };
 }
 
 function failedFeeds(r: LandlordReport) {
@@ -319,6 +330,8 @@ export default function Tool({ children }: { children?: ReactNode }) {
             </div>
           </section>
         )}
+
+        <GetHelp {...tenantHelp(report)} />
 
         {children}
 
