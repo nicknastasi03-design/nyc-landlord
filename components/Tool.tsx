@@ -1,6 +1,7 @@
 "use client";
 
 import { BASE } from "@/lib/base";
+import { steadyFetch } from "@/lib/load";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import GetHelp from "@/components/GetHelp";
 import MotionShell from "@/components/MotionShell";
@@ -79,7 +80,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
     setError(null);
     try {
       const param = searchMode === "address" ? "address" : "landlord";
-      const res = await fetch(`${BASE}/api/landlord?${param}=${encodeURIComponent(clean)}`, {
+      const res = await steadyFetch(`${BASE}/api/landlord?${param}=${encodeURIComponent(clean)}`, {
         signal: controller.signal,
       });
       const json = await res.json();
