@@ -9,10 +9,6 @@ import ToolModel, { ToolLcd } from "@/components/ToolModel";
 import { nice, niceAddress } from "@/lib/names";
 import {
   ArrowUpRight,
-  Bug,
-  Gavel,
-  Loader2,
-  Search,
 } from "lucide-react";
 
 interface LitigationRow {
@@ -74,6 +70,13 @@ const BUG_CAP = 10;
 function month(ym: string) {
   return new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 }
+
+/** "2026-11-20" to "Nov 20, 2026". */
+function day(ymd: string) {
+  return ymd ? new Date(`${ymd.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "";
+}
+
+const EXAMPLES = ["530 East 169 Street, Bronx", "1055 University Avenue, Bronx"];
 
 /** The city's address in readable capitals. A landlord search shows the name as it was typed. */
 function subject(r: LandlordReport) {
@@ -140,24 +143,16 @@ export default function Tool({ children }: { children?: ReactNode }) {
   const moreLit = report ? String(litTotal) !== String(report.litigation.length) : false;
   const moreBugs = report ? String(bugTotal) !== String(report.bedbugs.length) : false;
 
+  const asking = mode === "address" ? "Which building?" : "Which landlord?";
+
   return (
-    <div className="min-h-screen overflow-x-hidden">
+    <div className="min-h-screen">
       <MotionShell />
-      <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
+      <main className="mx-auto max-w-5xl px-4 pb-24 sm:px-6">
         <section className="nn-hero">
-          <div className="space-y-3">
-            <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
-              From city housing records (HPD)
-            </div>
-            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
-              <span className="line-mask">
-                <span className="reveal-item">NYC landlord lookup:</span>
-              </span>{" "}
-              <span className="line-mask">
-                <span className="reveal-item">court cases and bedbugs.</span>
-              </span>
-            </h1>
-            <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
+          <div>
+            <h1>NYC landlord lookup: court cases and bedbugs.</h1>
+            <p>
               Search a building address to see its HPD housing court cases and bedbug reports.
               Search a landlord or LLC name to see court cases. Eviction cases are not included.
             </p>
@@ -166,188 +161,160 @@ export default function Tool({ children }: { children?: ReactNode }) {
           <ToolModel slug="landlord" />
           <div className="nn-deck">
             {loading ? (
-              <ToolLcd value="Checking" note="Enter an address or an LLC" busy />
+              <ToolLcd value="Checking" note="Reading city housing records" busy />
+            ) : error ? (
+              <ToolLcd value={query.trim() ? "No answer." : asking} note={error} />
             ) : !report ? (
-              <ToolLcd value="Which building?" note="Enter an address or an LLC" />
+              <ToolLcd value={asking} note="Enter an address or an LLC" />
             ) : report.feedsOk?.litigation === false ? (
               <ToolLcd label={subject(report)} value="Not available" note="City records didn't load. Try again." />
             ) : (
-              <ToolLcd label={subject(report)} value={litTotal} note="HPD case records found" />
+              <ToolLcd label={subject(report)} value={litTotal} note={String(litTotal) === "1" ? "HPD case record found" : "HPD case records found"} />
             )}
             <div className="nn-ctl">
-            <div className="nn-keys justify-self-start">
-              <button
-                type="button"
-                onClick={() => setMode("address")}
-                className={`nn-k ${
-                  mode === "address" ? "is-on" : ""
-                }`}
-              >
-                Building address
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode("landlord")}
-                className={`nn-k ${
-                  mode === "landlord" ? "is-on" : ""
-                }`}
-              >
-                Landlord / LLC
-              </button>
-            </div>
+              <div className="nn-keys" role="group" aria-label="Search by">
+                {([["address", "Building address"], ["landlord", "Landlord / LLC"]] as const).map(([m, name]) => (
+                  <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m} className="nn-k">
+                    {name}
+                  </button>
+                ))}
+              </div>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                runSearch(query, mode);
-              }}
-              className="nn-field"
-            >
-              <Search className="ml-2.5 h-4 w-4 shrink-0 text-[var(--c-muted)]" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={
-                  mode === "address"
-                    ? "e.g. 530 East 169 Street, Bronx"
-                    : "Landlord or LLC name"
-                }
-                className="w-full bg-transparent py-2 text-sm text-[var(--c-ink)] placeholder-[var(--c-subtle)] outline-none"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                data-magnetic="0.28"
-                className="shrink-0 rounded-lg nn-key px-4 py-2 text-[0.8125rem] font-semibold text-[var(--c-surface)] hover:opacity-90 disabled:opacity-60"
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  runSearch(query, mode);
+                }}
+                className="nn-field"
               >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
-              </button>
-            </form>
-
-            <div className="flex flex-wrap gap-1.5">
-              {["530 East 169 Street, Bronx, NY", "1055 University Avenue, Bronx, NY"].map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => {
-                    setMode("address");
-                    runSearch(p, "address");
-                  }}
-                  className="nn-k"
-                >
-                  {p.replace(", Bronx, NY", " · BX")}
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={mode === "address" ? "Your street address" : "Landlord or LLC name"}
+                  aria-label={mode === "address" ? "Building address" : "Landlord or LLC name"}
+                  autoComplete={mode === "address" ? "street-address" : "off"}
+                  enterKeyHint="search"
+                />
+                <button type="submit" disabled={loading} className="nn-key">
+                  Search
                 </button>
-              ))}
-            </div>
+              </form>
+              <p role="alert" className="sr-only">{error}</p>
+
+              <p className="nn-label">Or try one of these</p>
+              <div className="nn-keys is-list" role="group" aria-label="Example addresses">
+                {EXAMPLES.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => {
+                      setMode("address");
+                      runSearch(p, "address");
+                    }}
+                    aria-pressed={mode === "address" && query === p}
+                    className="nn-k"
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {error && (
-          <div className="nn-note mt-6 bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
-            {error}
-          </div>
-        )}
-
         {report && failedFeeds(report).length > 0 && (
           <div
             role="status"
-            className="nn-note mt-6 bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
+            className="nn-note mb-8 bg-[var(--c-warn-soft)] p-4 text-base text-[var(--c-warn)]"
           >
             Some city data didn&apos;t load ({failedFeeds(report).join(", ")}). Try again in a minute.
           </div>
         )}
 
         {report && (
-          <section aria-live="polite" aria-busy={loading} className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
-            <div className="space-y-4">
-              <div className="nn-sheet">
-                <div className="text-[0.8125rem] text-[var(--c-muted)]">
-                  Subject
-                </div>
-                <h2 className="dk-display mt-1 text-2xl font-semibold text-[var(--c-ink)]">
-                  {subject(report)}
-                </h2>
-                <div className="mt-4 grid grid-cols-2 divide-x divide-[var(--c-border)] border-t border-[var(--c-border)] pt-3">
-                  <div className="pr-3">
-                    <div className="text-[0.8125rem] text-[var(--c-muted)]">Court cases</div>
-                    <div className="text-xl font-bold tabular-nums">{report.feedsOk?.litigation === false ? "n/a" : litTotal}
-                    </div>
-                  </div>
-                  {report.mode === "address" && (
-                    <div className="pl-3">
-                      <div className="text-[0.8125rem] text-[var(--c-muted)]">Bedbug filings</div>
-                      <div className="text-xl font-bold tabular-nums">{report.feedsOk?.bedbugs === false ? "n/a" : bugTotal}
-                      </div>
-                    </div>
-                  )}
-                </div>
+          <section aria-live="polite" aria-busy={loading} className="nn-sheet">
+            <h2 className="dk-display text-[2rem] break-words">{subject(report)}</h2>
+            <dl className="mt-4 grid grid-cols-2 gap-x-5 lg:max-w-2xl">
+              <div className="border-t border-[var(--c-border)] py-3">
+                <dt className="text-[0.875rem] text-[var(--c-muted)]">Court cases</dt>
+                <dd className="text-[2.5rem] leading-tight font-extrabold tabular-nums [font-stretch:80%]">
+                  {report.feedsOk?.litigation === false ? "n/a" : litTotal}
+                </dd>
               </div>
-
               {report.mode === "address" && (
-                <div className="nn-sheet divide-y divide-[var(--c-border)]">
-                  <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
-                    <Bug className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Annual bedbug filings{moreBugs ? ` (latest ${report.bedbugs.length})` : ""}
-                  </div>
+                <div className="border-t border-[var(--c-border)] py-3">
+                  <dt className="text-[0.875rem] text-[var(--c-muted)]">Bedbug filings</dt>
+                  <dd className="text-[2.5rem] leading-tight font-extrabold tabular-nums [font-stretch:80%]">
+                    {report.feedsOk?.bedbugs === false ? "n/a" : bugTotal}
+                  </dd>
+                </div>
+              )}
+            </dl>
+
+            <div className={`mt-6 grid gap-10 ${report.mode === "address" ? "lg:grid-cols-[1fr_1.5fr] lg:gap-12" : ""}`}>
+              {report.mode === "address" && (
+                <div className="min-w-0">
+                  <h3 className="border-b-2 border-[var(--c-ink)] pb-2 text-[1.5rem] leading-tight">Annual bedbug filings</h3>
+                  {moreBugs && <p className="pt-2 text-[0.875rem] text-[var(--c-muted)]">Latest {report.bedbugs.length}</p>}
                   {report.feedsOk?.bedbugs === false ? (
-                    <div className="p-4 text-xs text-[var(--c-muted)]">Bedbug filings unavailable right now.</div>
+                    <p className="py-4 text-base">Bedbug filings unavailable right now.</p>
                   ) : report.bedbugs.length === 0 ? (
-                    <div className="p-4 text-xs text-[var(--c-muted)]">No bedbug filings found.</div>
+                    <p className="py-4 text-base">No bedbug filings found.</p>
                   ) : (
-                    report.bedbugs.map((b) => (
-                      <div key={b.id} className="p-4 text-xs space-y-1">
-                        <div className="flex justify-between font-semibold">
-                          <span>Filed {b.filingDate}</span>
-                          <span className="text-[var(--c-muted)]">{b.totalUnits} units</span>
-                        </div>
-                        {b.periodStart && b.periodEnd && (
-                          <div className="text-[var(--c-muted)]">Covers {month(b.periodStart)} to {month(b.periodEnd)}</div>
-                        )}
-                        <div className="flex flex-wrap gap-x-3 text-[0.8125rem]">
-                          <span className={b.infestedUnits > 0 ? "text-[var(--c-bad)] font-bold" : "text-[var(--c-ok)]"}>
-                            Infested: {b.infestedUnits}
-                          </span>
-                          <span className="text-[var(--c-muted)]">Eradicated: {b.eradicatedUnits}</span>
-                          <span className="text-[var(--c-muted)]">Re-infested: {b.reinfestedUnits}</span>
-                        </div>
-                      </div>
-                    ))
+                    <ul className="divide-y divide-[var(--c-border)]">
+                      {report.bedbugs.map((b) => (
+                        <li key={b.id} className="py-4">
+                          <p className="flex items-baseline justify-between gap-3">
+                            <span className="text-[1.25rem] leading-snug font-extrabold [font-stretch:82%]">Filed {day(b.filingDate)}</span>
+                            <span className="shrink-0 text-[0.9375rem] text-[var(--c-muted)]">{b.totalUnits} units</span>
+                          </p>
+                          {b.periodStart && b.periodEnd && (
+                            <p className="text-[0.875rem] text-[var(--c-muted)]">Covers {month(b.periodStart)} to {month(b.periodEnd)}</p>
+                          )}
+                          <p className="mt-1.5 flex flex-wrap gap-x-5 text-[0.9375rem] tabular-nums">
+                            <span className={b.infestedUnits > 0 ? "font-extrabold text-[var(--c-bad)]" : "font-semibold"}>
+                              Infested: {b.infestedUnits}
+                            </span>
+                            <span>Eradicated: {b.eradicatedUnits}</span>
+                            <span>Re-infested: {b.reinfestedUnits}</span>
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </div>
               )}
-            </div>
 
-            <div className="nn-sheet divide-y divide-[var(--c-border)] self-start">
-              <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
-                <Gavel className="h-3.5 w-3.5 text-[var(--c-accent)]" /> HPD housing court litigation{moreLit ? ` (latest ${report.litigation.length} of ${litTotal})` : ""}
+              <div className="min-w-0">
+                <h3 className="border-b-2 border-[var(--c-ink)] pb-2 text-[1.5rem] leading-tight">HPD housing court litigation</h3>
+                {moreLit && <p className="pt-2 text-[0.875rem] text-[var(--c-muted)]">Latest {report.litigation.length} of {litTotal}</p>}
+                {report.feedsOk?.litigation === false ? (
+                  <p className="py-4 text-base">Court records unavailable right now.</p>
+                ) : report.litigation.length === 0 ? (
+                  <p className="py-4 text-base">No HPD court cases found.</p>
+                ) : (
+                  <ul className="divide-y divide-[var(--c-border)]">
+                    {report.litigation.map((l) => (
+                      <li key={l.id} className="py-4">
+                        <p className="flex items-baseline justify-between gap-3 text-[0.9375rem]">
+                          <span className="font-semibold text-[var(--c-muted)] tabular-nums">{day(l.openDate)}</span>
+                          <span className={/CLOSED/i.test(l.status) ? "text-[var(--c-muted)]" : "font-extrabold"}>{nice(l.status)}</span>
+                        </p>
+                        <p className="mt-0.5 text-[1.25rem] leading-snug font-extrabold [font-stretch:82%]">{l.caseType}</p>
+                        <p className="mt-1.5 text-[0.9375rem] leading-normal break-words">
+                          <span className="text-[var(--c-muted)]">Respondent: </span>
+                          <span className="font-semibold">{nice(l.respondent.replace(/,(?=\S)/g, ", "))}</span>
+                        </p>
+                        <p className="text-[0.875rem] leading-normal text-[var(--c-muted)]">
+                          {nice(l.address)} {l.zip}
+                          {l.judgement ? <span className="block">Judgement: {nice(l.judgement)}</span> : null}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-              {report.feedsOk?.litigation === false ? (
-                <div className="p-4 text-xs text-[var(--c-muted)]">
-                  Court records unavailable right now.
-                </div>
-              ) : report.litigation.length === 0 ? (
-                <div className="p-4 text-xs text-[var(--c-muted)]">
-                  No HPD court cases found.
-                </div>
-              ) : (
-                report.litigation.map((l) => (
-                  <div key={l.id} className="p-4 space-y-1 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[var(--c-ink)]">
-                        {l.caseType} · {l.status}
-                      </span>
-                      <span className="text-[0.8125rem] text-[var(--c-muted)]">{l.openDate}</span>
-                    </div>
-                    <div className="text-[var(--c-muted)]">
-                      Respondent: <span className="font-semibold text-[var(--c-ink)]">{nice(l.respondent)}</span>
-                    </div>
-                    <div className="text-[0.8125rem] text-[var(--c-subtle)]">
-                      {nice(l.address)} {l.zip} {l.judgement ? `· Judgement: ${l.judgement}` : ""}
-                    </div>
-                  </div>
-                ))
-              )}
             </div>
           </section>
         )}
@@ -357,13 +324,13 @@ export default function Tool({ children }: { children?: ReactNode }) {
         {children}
 
 
-        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--c-border)] pt-6 text-xs text-[var(--c-muted)]">
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--c-border)] pt-6 text-[0.875rem] text-[var(--c-muted)]">
           <span>Built by Drevic. Need a custom web app or site?</span>
           <a
             href="https://drevic.com?ref=landlordcheck"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-[var(--c-accent)] hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 font-semibold text-[var(--c-accent)] hover:underline"
           >
             drevic.com
             <ArrowUpRight className="h-3.5 w-3.5" />
