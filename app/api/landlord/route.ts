@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { pickAddress, NO_ADDRESS } from "@/lib/address";
+import { pickAddress, outsideNyc, NO_ADDRESS, OUTSIDE_NYC } from "@/lib/address";
 
 export const maxDuration = 30;
 
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
         query: landlord,
         litigation: rows.map((r, i) => ({
           id: r.litigationid || `lit-${i}`,
-          caseType: r.casetype || "Housing Case",
+          caseType: r.casetype || "Housing case",
           status: r.casestatus || "Unknown",
           openDate: pastDay(r.caseopendate),
           judgement: r.casejudgement || "",
@@ -80,6 +80,10 @@ export async function GET(request: NextRequest) {
         bedbugsTotal: null,
         feedsOk: { litigation: true, bedbugs: true },
       });
+    }
+
+    if (outsideNyc(address!)) {
+      return NextResponse.json({ error: OUTSIDE_NYC }, { status: 404 });
     }
 
     const geo = await fetchJson<{
@@ -130,11 +134,11 @@ export async function GET(request: NextRequest) {
       litRes.status === "fulfilled"
         ? litRes.value.map((r, i) => ({
             id: r.litigationid || `lit-${i}`,
-            caseType: r.casetype || "Housing Case",
+            caseType: r.casetype || "Housing case",
             status: r.casestatus || "Unknown",
             openDate: pastDay(r.caseopendate),
             judgement: r.casejudgement || "",
-            respondent: r.respondent || "Owner / Management",
+            respondent: r.respondent || "Owner / management",
             address: [r.housenumber, r.streetname].filter(Boolean).join(" "),
             zip: r.zip || "",
           }))

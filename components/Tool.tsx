@@ -95,8 +95,13 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
   const runSearch = useCallback(async (val: string, searchMode: "address" | "landlord" = "address") => {
     const clean = val.trim();
-    if (!clean) return;
     abortRef.current?.abort();
+    if (!clean) {
+      setReport(null);
+      setLoading(false);
+      setError(searchMode === "address" ? "Type a building number and street, like 530 East 169 Street, Bronx." : "Type a landlord or LLC name.");
+      return;
+    }
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -178,7 +183,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                   mode === "address" ? "is-on" : ""
                 }`}
               >
-                Building Address
+                Building address
               </button>
               <button
                 type="button"
@@ -266,13 +271,13 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 </h2>
                 <div className="mt-4 grid grid-cols-2 divide-x divide-[var(--c-border)] border-t border-[var(--c-border)] pt-3">
                   <div className="pr-3">
-                    <div className="text-[0.8125rem] text-[var(--c-muted)]">Court Cases</div>
+                    <div className="text-[0.8125rem] text-[var(--c-muted)]">Court cases</div>
                     <div className="text-xl font-bold tabular-nums">{report.feedsOk?.litigation === false ? "n/a" : litTotal}
                     </div>
                   </div>
                   {report.mode === "address" && (
                     <div className="pl-3">
-                      <div className="text-[0.8125rem] text-[var(--c-muted)]">Bedbug Filings</div>
+                      <div className="text-[0.8125rem] text-[var(--c-muted)]">Bedbug filings</div>
                       <div className="text-xl font-bold tabular-nums">{report.feedsOk?.bedbugs === false ? "n/a" : bugTotal}
                       </div>
                     </div>
@@ -283,7 +288,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
               {report.mode === "address" && (
                 <div className="nn-sheet divide-y divide-[var(--c-border)]">
                   <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
-                    <Bug className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Annual Bedbug Filings{moreBugs ? ` (latest ${report.bedbugs.length})` : ""}
+                    <Bug className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Annual bedbug filings{moreBugs ? ` (latest ${report.bedbugs.length})` : ""}
                   </div>
                   {report.feedsOk?.bedbugs === false ? (
                     <div className="p-4 text-xs text-[var(--c-muted)]">Bedbug filings unavailable right now.</div>
@@ -315,7 +320,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
             <div className="nn-sheet divide-y divide-[var(--c-border)] self-start">
               <div className="flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
-                <Gavel className="h-3.5 w-3.5 text-[var(--c-accent)]" /> HPD Housing Court Litigation{moreLit ? ` (latest ${report.litigation.length} of ${litTotal})` : ""}
+                <Gavel className="h-3.5 w-3.5 text-[var(--c-accent)]" /> HPD housing court litigation{moreLit ? ` (latest ${report.litigation.length} of ${litTotal})` : ""}
               </div>
               {report.feedsOk?.litigation === false ? (
                 <div className="p-4 text-xs text-[var(--c-muted)]">
