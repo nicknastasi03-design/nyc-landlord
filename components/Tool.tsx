@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import GetHelp from "@/components/GetHelp";
 import MotionShell from "@/components/MotionShell";
 import ToolModel, { ToolLcd } from "@/components/ToolModel";
+import { nice, niceAddress } from "@/lib/names";
 import {
   ArrowUpRight,
   Bug,
@@ -72,6 +73,11 @@ const BUG_CAP = 10;
 /** "2024-11" to "Nov 2024". */
 function month(ym: string) {
   return new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+/** The city's address in readable capitals. A landlord search shows the name as it was typed. */
+function subject(r: LandlordReport) {
+  return r.mode === "address" ? niceAddress(r.query) : r.query;
 }
 
 /** The true total, or "25+" when the count is missing and the list is full. */
@@ -154,7 +160,15 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
           <ToolModel slug="landlord" />
           <div className="nn-deck">
-            <ToolLcd label={report?.query} value={report && report.feedsOk?.litigation !== false ? litTotal : undefined} note={report && report.feedsOk?.litigation !== false ? "HPD case records found" : loading ? "Reading HPD records" : "Enter an address or an LLC"} busy={loading} />
+            {loading ? (
+              <ToolLcd value="Checking" note="Enter an address or an LLC" busy />
+            ) : !report ? (
+              <ToolLcd value="Which building?" note="Enter an address or an LLC" />
+            ) : report.feedsOk?.litigation === false ? (
+              <ToolLcd label={subject(report)} value="Not available" note="City records didn't load. Try again." />
+            ) : (
+              <ToolLcd label={subject(report)} value={litTotal} note="HPD case records found" />
+            )}
             <div className="nn-ctl">
             <div className="nn-keys justify-self-start">
               <button
@@ -248,7 +262,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                   Subject
                 </div>
                 <h2 className="dk-display mt-1 text-2xl font-semibold text-[var(--c-ink)]">
-                  {report.query}
+                  {subject(report)}
                 </h2>
                 <div className="mt-4 grid grid-cols-2 divide-x divide-[var(--c-border)] border-t border-[var(--c-border)] pt-3">
                   <div className="pr-3">
@@ -304,11 +318,11 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 <Gavel className="h-3.5 w-3.5 text-[var(--c-accent)]" /> HPD Housing Court Litigation{moreLit ? ` (latest ${report.litigation.length} of ${litTotal})` : ""}
               </div>
               {report.feedsOk?.litigation === false ? (
-                <div className="p-6 text-center text-sm text-[var(--c-muted)]">
+                <div className="p-4 text-xs text-[var(--c-muted)]">
                   Court records unavailable right now.
                 </div>
               ) : report.litigation.length === 0 ? (
-                <div className="p-6 text-center text-sm text-[var(--c-muted)]">
+                <div className="p-4 text-xs text-[var(--c-muted)]">
                   No HPD court cases found.
                 </div>
               ) : (
@@ -321,10 +335,10 @@ export default function Tool({ children }: { children?: ReactNode }) {
                       <span className="text-[0.8125rem] text-[var(--c-muted)]">{l.openDate}</span>
                     </div>
                     <div className="text-[var(--c-muted)]">
-                      Respondent: <span className="font-semibold text-[var(--c-ink)]">{l.respondent}</span>
+                      Respondent: <span className="font-semibold text-[var(--c-ink)]">{nice(l.respondent)}</span>
                     </div>
                     <div className="text-[0.8125rem] text-[var(--c-subtle)]">
-                      {l.address} {l.zip} {l.judgement ? `· Judgement: ${l.judgement}` : ""}
+                      {nice(l.address)} {l.zip} {l.judgement ? `· Judgement: ${l.judgement}` : ""}
                     </div>
                   </div>
                 ))
