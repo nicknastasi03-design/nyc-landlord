@@ -59,5 +59,10 @@ export const RELATED: Array<{ slug: string; name: string; what: string }> = [
     "slug": "farecheck",
     "name": "FareCheck",
     "what": "find out if a rental fee is legal"
+  },
+  {
+    "slug": "heat-complaints",
+    "name": "Heat complaints",
+    "what": "the areas and buildings with the most this season"
   }
 ];
