@@ -128,7 +128,7 @@ function shareReport(r: LandlordReport, cases: number | string, filings: number 
     url: `https://nycnow.app/landlord?ref=share&${r.mode}=${encodeURIComponent(r.query)}`,
     text: `${name}: ${cases} ${unit}.`,
     file: `landlord-lookup-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.png`,
-    pic: `${BASE}/caps/landlord-free.webp?v=2`,
+    pic: `${BASE}/caps/landlord-free.webp?v=3`,
   });
 }
 
