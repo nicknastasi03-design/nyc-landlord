@@ -37,6 +37,7 @@ export default function RootLayout({
         {/* plain script, not next/script: the page-to-page move starts before first paint */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/landlord/motion.js?v=5" />
+        <script src="/landlord/share.js?v=1" defer />
       </head>
       <body
         data-cat="housing"

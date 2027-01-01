@@ -88,6 +88,50 @@ function total(count: number | null | undefined, shown: number, cap: number) {
   return count ?? (shown >= cap ? `${cap}+` : shown);
 }
 
+declare global {
+  interface Window {
+    /** public/share.js, copied from nycnow/shared/share.js. */
+    NYCShare?: {
+      open(card: {
+        tool: string; title: string; big: string; unit: string; notes: string[]; date: string; source: string;
+        url: string; short: string; text: string; file: string; pic: string;
+      }): void;
+    };
+  }
+}
+
+/** A name search with no match isn't worth a card: anything could have been typed. */
+function canShare(r: LandlordReport) {
+  return typeof window !== "undefined" && !!window.NYCShare && r.feedsOk?.litigation !== false && (r.mode === "address" || r.litigation.length > 0);
+}
+
+function shareReport(r: LandlordReport, cases: number | string, filings: number | string) {
+  const name = r.mode === "address" ? subject(r).replace(/,\s*(NY|New York)(,\s*USA)?$/i, "") : `“${r.query}”`;
+  const one = String(cases) === "1";
+  const unit = r.mode === "address" ? `HPD housing court ${one ? "case" : "cases"} on record` : `HPD housing court ${one ? "case names" : "cases name"} this owner or a similar one`;
+  const notes: string[] = [];
+  // The open count is only true when every case is in the list.
+  const open = r.litigation.filter((l) => !/CLOSED/i.test(l.status)).length;
+  if (r.litigation.length > 0 && String(cases) === String(r.litigation.length)) notes.push(open ? `${open} not marked closed.` : "All marked closed.");
+  if (r.mode === "address" && r.feedsOk?.bedbugs !== false) notes.push(`${filings} yearly bedbug ${String(filings) === "1" ? "filing" : "filings"}. Owners must file even with no bedbugs.`);
+  if (r.mode === "landlord") notes.push("A name can match more than one owner.");
+  notes.push(r.litigation.length ? "A case on record isn't proof of wrongdoing. Eviction cases aren't included." : "No case on record doesn't mean there were no problems. Eviction cases aren't included.");
+  window.NYCShare?.open({
+    tool: "Landlord Lookup",
+    title: name,
+    big: typeof cases === "number" ? cases.toLocaleString("en-US") : cases,
+    unit,
+    notes,
+    date: `Checked ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" })}`,
+    source: "Source: HPD, NYC Open Data",
+    short: "nycnow.app/landlord",
+    url: `https://nycnow.app/landlord?ref=share&${r.mode}=${encodeURIComponent(r.query)}`,
+    text: `${name}: ${cases} ${unit}.`,
+    file: `landlord-lookup-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.png`,
+    pic: `${BASE}/caps/landlord-free.webp`,
+  });
+}
+
 export default function Tool({ children }: { children?: ReactNode }) {
   const [mode, setMode] = useState<"address" | "landlord">("address");
   const [query, setQuery] = useState("");
@@ -129,11 +173,13 @@ export default function Tool({ children }: { children?: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const addr = new URLSearchParams(window.location.search).get("address");
-    if (!addr) return;
+    const asked = new URLSearchParams(window.location.search);
+    const kind = asked.get("address") ? "address" : "landlord";
+    const val = asked.get(kind);
+    if (!val) return;
     const t = setTimeout(() => {
-      setMode("address");
-      runSearch(addr, "address");
+      setMode(kind);
+      runSearch(val, kind);
     }, 0);
     return () => clearTimeout(t);
   }, [runSearch]);
@@ -251,6 +297,11 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 </div>
               )}
             </dl>
+            {canShare(report) && (
+              <button type="button" className="nn-key mt-4 min-h-[52px] w-full rounded-xl px-6 sm:w-auto" onClick={() => shareReport(report, litTotal, bugTotal)}>
+                Share this result
+              </button>
+            )}
 
             <div className={`mt-6 grid gap-10 ${report.mode === "address" ? "lg:grid-cols-[1fr_1.5fr] lg:gap-12" : ""}`}>
               {report.mode === "address" && (
