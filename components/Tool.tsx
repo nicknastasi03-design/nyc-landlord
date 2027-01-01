@@ -370,6 +370,19 @@ export default function Tool({ children }: { children?: ReactNode }) {
           </section>
         )}
 
+        {report && (
+          <p className="mt-8 text-sm leading-relaxed text-[var(--c-muted)]">
+            Live here and repairs aren&apos;t getting done?{" "}
+            <a
+              href={`https://nycnow.app/repairs${report.mode === "address" ? `#at=${encodeURIComponent(subject(report))}` : ""}`}
+              className="font-semibold text-[var(--c-ink)] underline underline-offset-4"
+            >
+              Start a repair file
+            </a>{" "}
+            with your photos and texts, and get a letter to send.
+          </p>
+        )}
+
         <GetHelp {...tenantHelp(report)} />
 
         {children}

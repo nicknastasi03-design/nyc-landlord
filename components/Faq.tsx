@@ -97,6 +97,7 @@ export default function Faq(): ReactNode {
           The numbers are reported by owners. Source:{" "}
           <a href="https://data.cityofnewyork.us/d/wz6d-d3jb" className={link}>NYC Open Data, Bedbug Reporting</a>, data updated
           December 15, 2026. No heat right now? See the <a href="https://nycnow.app/heat" className={link}>heat and hot water rules</a>.
+          Landlord won&apos;t fix something? <a href="https://nycnow.app/repairs" className={link}>Build a repair file and letter</a>.
           Signing a lease? Check <a href="https://nycnow.app/rent" className={link}>whether the building is likely rent-stabilized</a>.
           NYC Now is not the city.
         </p>
